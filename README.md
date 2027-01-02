@@ -2,6 +2,11 @@
 
 SQL + Python analysis of delivered orders from Olist, a Brazilian e-commerce marketplace (2016-2018).
 
+## Dashboard
+[Open the interactive dashboard](https://jaysompura95.github.io/olist-delivery-analysis/dashboard/)
+
+![Dashboard](dashboard/dashboard.png)
+
 ## Findings
 | Delivery | Orders | Avg. score | 1-2 star reviews |
 |---|---|---|---|
@@ -33,6 +38,7 @@ SQL + Python analysis of delivered orders from Olist, a Brazilian e-commerce mar
 1. Download the [Olist dataset](https://www.kaggle.com/olistbr/brazilian-ecommerce) and put the CSV files in `data/`. The data is not included in this repo.
 2. `pip install -r requirements.txt`
 3. `python src/analysis.py`
+4. `python src/dashboard.py` to rebuild the dashboard
 
 ## Structure
 - `sql/` one query per question (CTEs, window functions: `ROW_NUMBER`, `LAG`, `RANK`, running `SUM`)
