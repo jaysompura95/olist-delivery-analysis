@@ -1,48 +1,81 @@
-# Do late deliveries hurt customer reviews?
+<div align="center">
 
-SQL + Python analysis of delivered orders from Olist, a Brazilian e-commerce marketplace (2016-2018).
+# Delivery Delay and Review Analysis
 
-## Dashboard
-[Open the interactive dashboard](https://jaysompura95.github.io/olist-delivery-analysis/dashboard/)
+**How much does a late delivery hurt a customer's review?**
 
-![Dashboard](dashboard/dashboard.png)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![SQL](https://img.shields.io/badge/SQL-SQLite-003B57?logo=sqlite&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-150458?logo=pandas&logoColor=white)
+![JavaScript](https://img.shields.io/badge/Dashboard-JavaScript-F7DF1E?logo=javascript&logoColor=black)
+
+### [Open the live dashboard](https://jaysompura95.github.io/olist-delivery-analysis/dashboard/)
+
+[![Dashboard](dashboard/dashboard.png)](https://jaysompura95.github.io/olist-delivery-analysis/dashboard/)
+
+</div>
+
+## At a glance
+
+| 96,470 | 6.8% | 62.9% vs 9.5% | 24% |
+|:---:|:---:|:---:|:---:|
+| delivered orders | arrived late | 1-2 star reviews: late vs on time | of late orders are in Rio de Janeiro |
+
+## The question
+Olist is a Brazilian e-commerce marketplace. Using its public orders from 2016-2018, this project asks whether late delivery goes with bad reviews, how fast the damage grows, and where to act first.
 
 ## Findings
+
 | Delivery | Orders | Avg. score | 1-2 star reviews |
-|---|---|---|---|
+|---|---:|---:|---:|
 | On time or early | 89,936 | 4.28 | 9.5% |
 | 1-3 days late | 1,870 | 3.28 | 32.4% |
 | 4-7 days late | 1,802 | 2.09 | 68.1% |
 | 8+ days late | 2,862 | 1.69 | 79.5% |
 
-- Late orders got 1-2 stars **62.9%** of the time vs **9.5%** on time: a gap of 53.3 points (95% CI 52.1 to 54.5; chi-square p < 0.001).
-- The gap holds inside each of the 8 states with 2,000+ orders (43 to 62 points).
-- Rio de Janeiro (RJ) has 13% of orders but **24% of late orders** (late rate 12.1% vs 4.5% in Sao Paulo).
+- The gap between late and on-time orders is **53.3 points** (95% CI 52.1 to 54.5; chi-square p < 0.001).
+- It holds inside each of the 8 states with 2,000+ orders (43 to 62 points).
+- Rio de Janeiro has 13% of orders but **24% of late orders** (late rate 12.1% vs 4.5% in Sao Paulo).
 - Only 3.0% of customers ordered more than once.
 
-![Low reviews by delay](output/low_reviews_by_delay.png)
-![Late rate by state](output/late_rate_by_state.png)
-
 ## Recommendations
-1. Investigate RJ delivery first: high volume and a high late rate.
-2. Message customers before an order passes its estimated date, and A/B test whether this reduces low reviews.
-3. Track 1-3 day delays separately: low reviews already triple there.
+1. **Start with Rio de Janeiro:** high volume and a high late rate.
+2. **Warn customers early** when an order will miss its date, and A/B test whether that reduces low reviews.
+3. **Watch 1-3 day delays:** low reviews already triple there.
 
-## Limitations
-- Observational data: this shows a strong association, not proof that lateness alone causes low scores (seller, product and distance may also matter).
-- "Late" compares calendar dates of actual and estimated delivery.
-- Only delivered orders are included, so cancelled or lost orders are missing.
-- The data is from 2016-2018. Revenue is item price without freight.
+## How it works
+
+```mermaid
+flowchart LR
+  A[Olist CSV files] --> B[SQLite]
+  B --> C[SQL: one row per order]
+  C --> D[Analysis queries]
+  C --> E[Significance tests]
+  C --> F[Interactive dashboard]
+```
+
+**SQL used:** CTEs, joins, `ROW_NUMBER`, `LAG`, `RANK`, windowed `SUM`.
 
 ## Run it
-1. Download the [Olist dataset](https://www.kaggle.com/olistbr/brazilian-ecommerce) and put the CSV files in `data/`. The data is not included in this repo.
-2. `pip install -r requirements.txt`
-3. `python src/analysis.py`
-4. `python src/dashboard.py` to rebuild the dashboard
+1. Download the [Olist dataset](https://www.kaggle.com/olistbr/brazilian-ecommerce) and put the CSV files in a folder named `data/`.
+2. Install and run:
 
-## Structure
-- `sql/` one query per question (CTEs, window functions: `ROW_NUMBER`, `LAG`, `RANK`, running `SUM`)
-- `src/analysis.py` loads SQLite, runs the queries, runs the tests, draws charts
-- `output/` result tables and charts
+```bash
+pip install -r requirements.txt
+python src/analysis.py     # tables, tests, charts
+python src/dashboard.py    # rebuild the dashboard
+```
 
-Results above were produced from a GitHub copy of the dataset with 100,000 review rows. Other versions may give slightly different review numbers.
+## Project structure
+```text
+sql/        one query per question
+src/        analysis and dashboard scripts
+output/     result tables and charts
+dashboard/  interactive HTML dashboard
+```
+
+## Limitations
+- This is observational data: a strong association, not proof that lateness alone causes low scores.
+- "Late" means the delivery date is after the estimated date.
+- Cancelled and lost orders are not included. Revenue excludes freight.
+- The data is from 2016-2018. Results come from a copy with 100,000 review rows; other versions may differ slightly.
